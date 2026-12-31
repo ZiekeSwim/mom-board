@@ -49,7 +49,10 @@ button,input{font-family:inherit;color:inherit;border:0;border-radius:0;backgrou
 .up{color:#ff6a5c}.dn{color:#46d08a}.fl{color:#f7f1e6}
 #bt{display:-webkit-flex;display:flex;-webkit-justify-content:space-between;justify-content:space-between;border-top:1px solid #4a423a}
 #bt button{font-size:2.4rem;padding:1.4rem 0 .2rem;text-align:left;color:#ffb547;white-space:nowrap}
-#sp,#rp{display:none}
+#sp,#rp,#rb{display:none}
+#rb{-webkit-justify-content:space-between;justify-content:space-between;margin-bottom:1.4rem}
+#rb button{width:48.5%;font-size:2.8rem;padding:1.1rem 0;text-align:center;background:#ffb547;color:#14110f}
+body.side.two #rb{display:-webkit-flex;display:flex}
 #rp{-webkit-flex:1;flex:1;min-height:0;margin-bottom:1.4rem;background:center center no-repeat;background-size:contain}
 body.off #sp{display:block}
 body.side #rp{display:block}body.side #st,body.side #list{display:none!important}
@@ -86,7 +89,7 @@ body.port #ct{top:6rem;left:3rem;right:3rem;bottom:.6rem}
 body.port #pi{right:0;bottom:54%}
 body.port #cal{top:46%;left:0;padding:1.4rem 3rem .8rem}
 #pb{position:absolute;left:0;right:0;bottom:0;height:8.4rem;padding:0 3.4rem;background:#14110f;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:space-between;justify-content:space-between;font-size:3.6rem}
-#pn{font-size:3rem;padding:1.2rem 2.6rem;background:#ffb547;color:#14110f}
+#pg button{font-size:2.6rem;padding:1.3rem 1.7rem;margin:0 .5rem;background:#ffb547;color:#14110f}
 #pt{font-size:6.4rem;color:#ffb547}
 #pan h1{margin-top:3.4rem}#pan h1:first-child{margin-top:0}
 #nt{width:100%;font-size:3.2rem;border-bottom:3px solid #ffb547;padding:.8rem 0;-webkit-user-select:text;user-select:text;outline:0}
@@ -118,10 +121,11 @@ body.port .k5 .s,body.port .k6 .s{height:33%;font-size:.62rem}
   <div id="st"><span id="mk">股票</span><span id="tm">讀取中</span></div>
   <div id="list"></div>
   <div id="rp"></div>
+  <div id="rb"><button id="rv">上一張</button><button id="rn">下一張</button></div>
   <div id="bt"><button id="add">設定股票、留言、照片</button><button id="sp">看收盤價</button></div>
  </div>
 </div>
-<div id="ph"><div id="pi"></div><div id="cal"></div><div id="pb"><span id="pd"></span><button id="pn">下一張</button><span id="pt" class="n"></span></div></div>
+<div id="ph"><div id="pi"></div><div id="cal"></div><div id="pb"><span id="pd"></span><span id="pg"><button id="pv">上一張</button><button id="pn">下一張</button></span><span id="pt" class="n"></span></div></div>
 <div id="pan">
  <h1>加入或刪除股票</h1>
  <p>輸入股票代號，例如台積電是 2330。最多 8 檔。</p>
@@ -212,9 +216,9 @@ var PL=load('pl')||[],cur=null,pi=-1,mode='b',since=new Date().getTime(),dim=fal
 function pget(id){try{return localStorage.getItem('p'+id)}catch(e){return null}}
 function now(){return new Date().getTime()}
 function board(){mode='b';since=now();$('ph').style.display='none'}
-function nextPhoto(){var k,u,id;for(k=0;k<PL.length;k++){pi=(pi+1)%PL.length;id=PL[pi];if(cur===id)break;u=pget(id);if(u){$('pi').style.backgroundImage='url('+u+')';cur=id;break}}
+function nextPhoto(back){var k,u,id;for(k=0;k<PL.length;k++){pi=(pi+(back===true?-1:1)+PL.length)%PL.length;id=PL[pi];if(cur===id)break;u=pget(id);if(u){$('pi').style.backgroundImage='url('+u+')';cur=id;break}}
   if(k>=PL.length){board();return}
-  mode='p';since=now();$('pn').style.display=PL.length>1?'block':'none';ptime();$('ph').style.display='block'}
+  mode='p';since=now();$('pg').style.display=PL.length>1?'block':'none';ptime();$('ph').style.display='block'}
 /* 當月月曆：國曆、農曆、節日 */
 var FE={'1-1':'元旦','2-28':'和平日','4-4':'兒童節','5-1':'勞動節','8-8':'父親節','9-28':'教師節','10-10':'國慶日','10-25':'光復節','12-25':'行憲日'},
  LF={'正月初一':'春節','正月十五':'元宵節','五月初五':'端午節','七月十五':'中元節','八月十五':'中秋節','九月初九':'重陽節'},calDay='';
@@ -241,17 +245,20 @@ function photo(){var h=new Date().getHours(),t=now()-since,nt=NIGHT_FROM>NIGHT_T
   if(mode==='p'){if(t>=PHOTO_SEC*1000)board();else ptime()}
   else if(t>=BOARD_SEC*1000&&PL.length&&!nt&&!market())nextPhoto()}
 /* 收盤後右邊改放照片；按「看收盤價」可看一分鐘股價 */
-var lastT=0,peek=0,rcur=null;
+var lastT=0,peek=0,rcur=null,ri=0,rt=now();
 function market(){var d=new Date(),m=d.getHours()*60+d.getMinutes();
   if(!trading())return false;
   return !(m>=555&&lastT&&!bad&&new Date(lastT*1000).toDateString()!==d.toDateString())}
 function side(){var off=PL.length>0&&!market(),on=off&&now()>=peek,b=document.body.className,id,u;
-  if(on){id=PL[Math.floor(now()/1000/PHOTO_SEC)%PL.length];if(id!==rcur){u=pget(id);if(u){$('rp').style.backgroundImage='url('+u+')';rcur=id}}}
-  cls('off',off);cls('side',on);$('sp').textContent=on?'看收盤價':'看照片';if(b!==document.body.className)clock()}
+  if(on){if(now()-rt>=PHOTO_SEC*1000||now()<rt){ri++;rt=now()}ri=(ri+PL.length)%PL.length;id=PL[ri];if(id!==rcur){u=pget(id);if(u){$('rp').style.backgroundImage='url('+u+')';rcur=id}}}
+  cls('two',PL.length>1);cls('off',off);cls('side',on);$('sp').textContent=on?'看收盤價':'看照片';if(b!==document.body.className)clock()}
+function rstep(e,n){e.stopPropagation();ri+=n;rt=since=now();side()}
+$('rv').onclick=function(e){rstep(e,-1)};$('rn').onclick=function(e){rstep(e,1)};
 $('sp').onclick=function(e){e.stopPropagation();peek=now()<peek?0:now()+6e4;since=now();side()};
 /* 夜間變暗時，第一下只把畫面變亮 */
 $('app').onclick=function(){if(dim){dim=false;return}if(PL.length)nextPhoto()};
 $('ph').onclick=board;
+$('pv').onclick=function(e){e.stopPropagation();if(pi<0)pi=0;nextPhoto(true)};
 $('pn').onclick=function(e){e.stopPropagation();nextPhoto()};
 /* 舊 iPad 不會自動把直拍照片轉正，先測這台會不會 */
 var AUTO=false;(function(){var t=new Image();t.onload=function(){AUTO=t.naturalWidth<t.naturalHeight};t.src='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4QAiRXhpZgAATU0AKgAAAAgAAQESAAMAAAABAAYAAAAAAAD/2wBDACgcHiMeGSgjISMtKygwPGRBPDc3PHtYXUlkkYCZlo+AjIqgtObDoKrarYqMyP/L2u71////m8H////6/+b9//j/2wBDASstLTw1PHZBQXb4pYyl+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj/wAARCAAQACADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCrRRRXOewFFFFAH//Z'})();
