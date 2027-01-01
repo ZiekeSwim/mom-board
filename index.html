@@ -110,7 +110,8 @@ body.port #cc em{top:2.9rem;right:3.4rem}
 body.port #pi{right:0;bottom:61.5%}
 body.port #cal{top:46%;left:0;padding:1.4rem 3rem .8rem}
 #pi p{position:absolute;top:40%;left:0;right:0;text-align:center;font-size:2.8rem;line-height:1.6;color:#cabfae}
-#pb{position:absolute;left:0;right:0;bottom:0;height:8.4rem;padding:0 3.4rem;background:#14110f;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:flex-end;justify-content:flex-end;font-size:3.6rem}
+#pb{position:absolute;left:0;right:0;bottom:0;height:8.4rem;padding:0 0 0 57%;background:#14110f;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;font-size:3.6rem}
+body.port #pb{padding:0}
 #pg{position:absolute;left:0;width:57%;bottom:0;height:8.4rem;padding-top:1.5rem;text-align:center;white-space:nowrap}
 body.port #pg{width:100%;top:38.5%;bottom:auto;height:7.5%;padding-top:.9rem;background:#14110f}
 #pg button{font-size:2.6rem;padding:1.3rem 1.7rem;margin:0 .5rem;background:#ffb547;color:#14110f}
@@ -243,7 +244,7 @@ $('ns').onclick=function(){var v=$('nt').value.replace(/^\s+|\s+$/g,'');if(!v){$
   M.l={x:v,t:new Date().getTime()};save('m',M);drawM();$('nt').blur();$('nm').textContent='已存好'};
 $('nc').onclick=function(){M.l=null;M.hide=M.r?M.r.x:'';save('m',M);$('nt').value='';drawM();$('nm').textContent='已清除'};
 /* 網站有新版時自動換新 */
-var VER='20270101095258';
+var VER='20270101095549';
 function fresh(){var x=new XMLHttpRequest();try{x.open('GET','version.txt?t='+new Date().getTime(),true);x.onload=function(){var v=x.responseText.replace(/\s/g,'');
   if(x.status===200&&/^\d+$/.test(v)&&+v>+VER&&location.search.indexOf('v='+v)<0&&$('pan').style.display!=='block')location.replace(location.pathname+'?v='+v)};x.send()}catch(e){}}
 /* 家人照片：看板 BOARD_SEC 秒、照片 PHOTO_SEC 秒輪流；碰一下可隨時切換，每次切換重新計時 */
